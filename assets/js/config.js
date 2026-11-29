@@ -3,8 +3,10 @@
 // =====================================================================
 export const CONFIG = {
   // Supabase → Project Settings → API
-  SUPABASE_URL: "https://YOUR-PROJECT-REF.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR-ANON-PUBLIC-KEY",
+  SUPABASE_URL: "https://yoempvdedunvxivdljah.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_DFYWmWcslULLbf6RPxSusA__4KPOGvE",
+
+
 
   // PayPal Developer Dashboard → Apps & Credentials → your app → Client ID
   // (use the Sandbox client id while testing, the Live one in production)
@@ -12,7 +14,7 @@ export const CONFIG = {
 
   // Branding
   SITE_NAME: { en: "Maktaba", fr: "Maktaba", ar: "مكتبة" },
-  AUTHOR_NAME: { en: "Your Name", fr: "Votre Nom", ar: "اسمك" },
+  AUTHOR_NAME: { en: "Tounsi Zitouni", fr: "Tounsi Zitouni", ar: "التونسي الزيتوني" },
   AUTHOR_BIO: {
     en: "Writer and thinker. Here you will find all my books — read them online, download them, or support my work by buying them.",
     fr: "Écrivain et penseur. Retrouvez ici tous mes livres — lisez-les en ligne, téléchargez-les ou soutenez mon travail en les achetant.",
