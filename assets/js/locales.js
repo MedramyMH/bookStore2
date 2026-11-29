@@ -16,7 +16,7 @@ export const MESSAGES = {
     free: "Free", paid: "Paid", owned: "Owned", draft: "Draft", by: "by",
 
     // home
-    heroEyebrow: "The author's library", heroTitle: "Every book, one place.",
+    heroEyebrow: "The author's library", heroTitle: "Your journey to worlds of light.",
     browseBooks: "Browse books", readFree: "Read free books",
     featReadOnline: "Read online", featDownload: "Download as PDF", featListen: "Listen with auto-reader", featResume: "Resume where you stopped",
     continueReading: "Continue reading", featuredBooks: "Featured", newReleases: "New releases", freeBooks: "Free books",
@@ -130,7 +130,7 @@ export const MESSAGES = {
     stepSample: "Creating the free sample…", stepSaving: "Saving the details…", stepCleanup: "Cleaning old files…",
     bookSaved: "Book saved!", errRequired: "Title and author are required.", errPrice: "Please enter a price greater than 0.",
     errSlugTaken: "This web address is already used by another book — change the slug.",
-    errNoFile: "This book has no file yet.", errDownload: "Download failed. Please try again.", buyInBrowser: "Complete your purchase on the website (sign in there with the same account), then come back to the app.", errNoSiteUrl: "Purchases are not configured in this app yet (SITE_URL is missing).",
+    errNoFile: "This book has no file yet.", errDownload: "Download failed. Please try again.",
 
     // setup
     setupTitle: "Almost ready!", setupText: "Your website is installed but not yet connected to Supabase.",
@@ -152,7 +152,7 @@ export const MESSAGES = {
     rightsReserved: "Tous droits réservés.", contact: "Contact", you: "vous", reader: "Lecteur",
     free: "Gratuit", paid: "Payant", owned: "Acheté", draft: "Brouillon", by: "par",
 
-    heroEyebrow: "La bibliothèque de l'auteur", heroTitle: "Tous mes livres, en un seul lieu.",
+    heroEyebrow: "La bibliothèque de l'auteur", heroTitle: "Votre voyage vers des mondes de lumière.",
     browseBooks: "Parcourir les livres", readFree: "Lire les livres gratuits",
     featReadOnline: "Lecture en ligne", featDownload: "Téléchargement PDF", featListen: "Lecture audio automatique", featResume: "Reprenez où vous vous êtes arrêté",
     continueReading: "Reprendre la lecture", featuredBooks: "À la une", newReleases: "Nouveautés", freeBooks: "Livres gratuits",
@@ -257,7 +257,7 @@ export const MESSAGES = {
     stepSample: "Création de l'extrait gratuit…", stepSaving: "Enregistrement des informations…", stepCleanup: "Nettoyage des anciens fichiers…",
     bookSaved: "Livre enregistré !", errRequired: "Le titre et l'auteur sont obligatoires.", errPrice: "Saisissez un prix supérieur à 0.",
     errSlugTaken: "Cette adresse web est déjà utilisée par un autre livre — changez le slug.",
-    errNoFile: "Ce livre n'a pas encore de fichier.", errDownload: "Échec du téléchargement. Réessayez.", buyInBrowser: "Finalisez l'achat sur le site (connectez-vous avec le même compte), puis revenez dans l'application.", errNoSiteUrl: "Les achats ne sont pas encore configurés dans cette application (SITE_URL manquant).",
+    errNoFile: "Ce livre n'a pas encore de fichier.", errDownload: "Échec du téléchargement. Réessayez.",
 
     setupTitle: "Presque prêt !", setupText: "Votre site est installé mais pas encore connecté à Supabase.",
     setupStep1: "Créez un projet Supabase gratuit et exécutez supabase/schema.sql dans l'éditeur SQL.",
@@ -278,7 +278,7 @@ export const MESSAGES = {
     rightsReserved: "جميع الحقوق محفوظة.", contact: "تواصل معي", you: "أنت", reader: "قارئ",
     free: "مجاني", paid: "مدفوع", owned: "مُشترى", draft: "مسودة", by: "تأليف",
 
-    heroEyebrow: "مكتبة الكاتب", heroTitle: "كل كتبي في مكان واحد.",
+    heroEyebrow: "مكتبة الكاتب", heroTitle: "رحلتك إلى عوالم من النور.",
     browseBooks: "تصفّح الكتب", readFree: "اقرأ الكتب المجانية",
     featReadOnline: "قراءة مباشرة", featDownload: "تحميل بصيغة PDF", featListen: "قارئ صوتي تلقائي", featResume: "أكمل من حيث توقفت",
     continueReading: "أكمل القراءة", featuredBooks: "كتب مميزة", newReleases: "أحدث الإصدارات", freeBooks: "كتب مجانية",
@@ -383,7 +383,7 @@ export const MESSAGES = {
     stepSample: "جارٍ إنشاء المقتطف المجاني…", stepSaving: "جارٍ حفظ البيانات…", stepCleanup: "جارٍ حذف الملفات القديمة…",
     bookSaved: "تم حفظ الكتاب!", errRequired: "العنوان والمؤلف حقلان إلزاميان.", errPrice: "أدخل سعرًا أكبر من 0.",
     errSlugTaken: "عنوان الرابط مستخدم لكتاب آخر — غيّر الـ slug.",
-    errNoFile: "لا يوجد ملف لهذا الكتاب بعد.", errDownload: "فشل التحميل. حاول مجددًا.", buyInBrowser: "أكمل عملية الشراء على الموقع (سجّل الدخول بنفس الحساب)، ثم عُد إلى التطبيق.", errNoSiteUrl: "الشراء غير مُعدّ بعد في هذا التطبيق (SITE_URL غير موجود).",
+    errNoFile: "لا يوجد ملف لهذا الكتاب بعد.", errDownload: "فشل التحميل. حاول مجددًا.",
 
     setupTitle: "اقتربنا!", setupText: "الموقع مُثبّت لكنه غير متصل بـ Supabase بعد.",
     setupStep1: "أنشئ مشروعًا مجانيًا في Supabase ونفّذ ملف supabase/schema.sql في محرر SQL.",
