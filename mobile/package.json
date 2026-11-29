@@ -1,0 +1,24 @@
+{
+  "name": "maktaba-android",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Android app (Capacitor) for the Maktaba website — built by .github/workflows/android-apk.yml",
+  "scripts": {
+    "prepare-web": "node scripts/prepare-web.mjs",
+    "patch-android": "node scripts/patch-android.mjs",
+    "icons": "capacitor-assets generate --android --iconBackgroundColor \"#f8f5ec\" --iconBackgroundColorDark \"#f8f5ec\" --splashBackgroundColor \"#f8f5ec\" --splashBackgroundColorDark \"#11161c\"",
+    "build:debug": "npm run prepare-web && npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "^6.0.0",
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/browser": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0"
+  }
+}

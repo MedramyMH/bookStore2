@@ -1,0 +1,171 @@
+# Builds the Android app (APK) from the website with Capacitor.
+#
+#  • Every push to main  → debug APK, downloadable from the run's "Artifacts"
+#  • Push a tag "v1.2.0" → also a GitHub Release with the APK attached
+#  • Actions tab → "Android APK" → "Run workflow" → build on demand
+#
+# A signed release APK + AAB (for Google Play) is built too when the 4 keystore
+# secrets exist. See ANDROID.md for the one-time setup.
+
+name: Android APK
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+    paths-ignore: ["**.md", "supabase/**"]
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version name (e.g. 1.2.0). Empty = automatic"
+        required: false
+        default: ""
+
+permissions:
+  contents: write # needed to publish GitHub Releases on tags
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Optional repository variables (Settings → Secrets and variables → Actions → Variables)
+  APP_ID: ${{ vars.APP_ID || 'com.maktaba.library' }}
+  APP_NAME: ${{ vars.APP_NAME || 'Maktaba' }}
+  SITE_URL: ${{ vars.SITE_URL }}
+  # Optional secrets: override the values committed in assets/js/config.js
+  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+  SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+  PAYPAL_CLIENT_ID: ${{ secrets.PAYPAL_CLIENT_ID }}
+  HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compute version
+        id: version
+        run: |
+          CODE=$(( ${{ github.run_number }} + 100 ))
+          if [ -n "${{ github.event.inputs.version_name }}" ]; then
+            NAME="${{ github.event.inputs.version_name }}"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            NAME="${GITHUB_REF#refs/tags/v}"
+          else
+            NAME="1.0.${{ github.run_number }}"
+          fi
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "Version $NAME ($CODE)"
+
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Copy website into the app
+        run: npm run prepare-web
+
+      - name: Create Android project
+        run: |
+          rm -rf android
+          npx cap add android
+          npm run icons
+          npm run patch-android
+          npx cap sync android
+        env:
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+
+      - name: Build debug APK
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Build signed release APK + AAB
+        if: env.HAS_KEYSTORE == 'true'
+        working-directory: mobile/android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          OUT=app/build/outputs
+          "$BT/zipalign" -f -p 4 "$OUT/apk/release/app-release-unsigned.apk" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign \
+            --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out "$OUT/apk/release/app-release.apk" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --print-certs "$OUT/apk/release/app-release.apk"
+
+          jarsigner -keystore "$RUNNER_TEMP/release.jks" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
+            "$OUT/bundle/release/app-release.aab" "$KEY_ALIAS"
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Collect files
+        id: files
+        run: |
+          mkdir -p ../dist
+          BASE="${APP_NAME// /-}-v${{ steps.version.outputs.name }}"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "../dist/${BASE}-debug.apk"
+          if [ "$HAS_KEYSTORE" = "true" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk "../dist/${BASE}.apk"
+            cp android/app/build/outputs/bundle/release/app-release.aab "../dist/${BASE}.aab"
+          fi
+          ls -la ../dist
+          {
+            echo "### 📱 ${APP_NAME} ${{ steps.version.outputs.name }}"
+            echo ""
+            echo "| File | Size |"
+            echo "|---|---|"
+            for f in ../dist/*; do echo "| $(basename "$f") | $(du -h "$f" | cut -f1) |"; done
+            echo ""
+            if [ "$HAS_KEYSTORE" != "true" ]; then
+              echo "> Only a **debug** APK was built (installable for testing). Add the keystore secrets to also get a signed release APK and an AAB for Google Play."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}-android-${{ steps.version.outputs.name }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
